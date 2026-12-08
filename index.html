@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>The Gardener Gin – $7 Rebate Form</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --gardener-green: #3b4a3e;
+      --gardener-eggplant: #3f2b3b;
+      --gardener-copper: #c27b48;
+      --gardener-taupe: #f4f1ea;
+      --text-main: #2b2620;
+      --border-soft: #ccc2b4;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Josefin Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background-color: var(--gardener-taupe);
+      color: var(--text-main);
+      line-height: 1.5;
+    }
+
+    img { max-width: 100%; display: block; }
+
+    .page {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 540px;
+      background: #ffffff;
+      border-radius: 18px;
+      border: 1px solid rgba(0, 0, 0, 0.05);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+      padding: 20px 18px 20px;
+      overflow: hidden;
+    }
+
+    @media (min-width: 640px) { .card { padding: 22px 24px 24px; } }
+
+    .logo-wrap { display: flex; justify-content: center; margin-bottom: 14px; }
+    .logo-wrap img { width: 190px; height: auto; }
+
+    .title-block { text-align: center; margin-bottom: 16px; }
+    .eyebrow { text-transform: uppercase; letter-spacing: 0.18em; font-size: 10px; color: #8a8276; margin-bottom: 2px; }
+    .title { font-size: 18px; font-weight: 600; color: var(--gardener-eggplant); margin-bottom: 4px; }
+    .subtitle { font-size: 11px; color: #5e574d; }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 16px;
+      opacity: 1;
+      transition: opacity 0.6s ease;
+    }
+
+    .field { display: flex; flex-direction: column; gap: 3px; }
+
+    label { font-size: 11px; font-weight: 500; color: #4b453d; }
+    .required::after { content: " *"; color: #b00020; }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"],
+    input[type="date"],
+    select {
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      padding: 7px 11px;
+      font-size: 12px;
+      background: #fdfaf5;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    input[type="file"] { font-size: 11px; border: none; }
+
+    input:focus, select:focus {
+      border-color: var(--gardener-copper);
+      box-shadow: 0 0 0 1px rgba(194, 123, 72, 0.25);
+      background: #ffffff;
+    }
+
+    .row-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    @media (max-width: 480px) { .row-two { grid-template-columns: 1fr; } }
+
+    .checkbox-row { display: flex; align-items: flex-start; gap: 6px; font-size: 11px; color: #4b453d; margin-top: 4px; }
+    .checkbox-row input[type="checkbox"] { margin-top: 2px; }
+    .helper { font-size: 10px; color: #81786d; }
+
+    .btn-primary {
+      margin-top: 10px; border: none; border-radius: 999px; padding: 9px 14px;
+      font-size: 12px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase;
+      background: linear-gradient(135deg, var(--gardener-copper), #e7a86a);
+      color: #2b1e14; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; width: 100%;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.1s ease;
+    }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18); filter: brightness(1.03); }
+    .btn-primary:active { transform: translateY(0); box-shadow: none; filter: brightness(0.98); }
+
+    .legal { margin-top: 8px; font-size: 9.5px; color: #8a8174; text-align: left; }
+
+    /* Thank You message styling */
+    #thankYou {
+      display: none;
+      text-align: center;
+      padding: 40px 20px;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    #thankYou.show {
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    #thankYou h2 {
+      color: var(--gardener-eggplant);
+      font-size: 16px;
+      margin-bottom: 10px;
+    }
+
+    #thankYou p {
+      font-size: 12px;
+      color: #5e574d;
+    }
+  
+    .hidden { display: none !important; }
+    .payment-details {
+      border-top: 1px solid rgba(0,0,0,0.06);
+      padding-top: 10px;
+      margin-top: 4px;
+    }
+    .inline-note { font-size: 10px; color: #81786d; margin-top: 2px; }
+</style>
+</head>
+<body>
+  <div class="page">
+    <div class="card">
+      <div class="logo-wrap">
+        <img src="Logo%20The%20Gardener%20green.png" alt="The Gardener Gin Logo" />
+      </div>
+
+      <div class="title-block">
+        <div class="eyebrow">Rebate Formulaire for In Store Purchases</div>
+        <div class="title">$7 Cash Back</div>
+        <div class="subtitle">
+          Valid on in store purchases of The Gardener Gin (700ml, 1L) from 11/14/2025 to 08/31/2026
+          in CA, CO, CT, FL, GA, MA, NJ, NY, TN, RI.
+        </div>
+      </div>
+
+      <form id="rebateForm" action="https://formspree.io/f/mdkyobql" method="POST" enctype="multipart/form-data">
+              <div class="inline-note" style="margin-top:-6px;margin-bottom:12px;">Takes ~60 seconds. Receipt photo required.</div>
+
+<input type="hidden" name="_subject" value="New Gardener Gin Rebate Submission" />
+        <input type="text" name="_gotcha" style="display:none" tabindex="-1" autocomplete="off" />
+
+        <div class="row-two">
+          <div class="field">
+            <label for="firstName" class="required">First Name</label>
+            <input type="text" id="firstName" name="firstName" required />
+          </div>
+          <div class="field">
+            <label for="lastName" class="required">Last Name</label>
+            <input type="text" id="lastName" name="lastName" required />
+          </div>
+        </div>
+
+        <div class="row-two">
+          <div class="field">
+            <label for="email" class="required">Email</label>
+            <input type="email" id="email" name="email" required />
+          </div>
+          <div class="field">
+            <label for="phone" class="required">Mobile Number</label>
+            <input type="tel" id="phone" name="phone" required />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="state" class="required">State (Eligible Only)</label>
+          <select id="state" name="state" required>
+            <option value="">Select State</option>
+            <option value="CA">CA</option>
+            <option value="CO">CO</option>
+            <option value="CT">CT</option>
+            <option value="FL">FL</option>
+            <option value="GA">GA</option>
+            <option value="MA">MA</option>
+            <option value="NY">NY</option>
+            <option value="NJ">NJ</option>
+            <option value="TN">TN</option>
+            <option value="RI">RI</option>
+            
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="zip" class="required">Home Zip Code</label>
+          <input type="text" id="zip" name="zip" inputmode="numeric" pattern="\d{5}(-\d{4})?" required />
+        </div>
+
+        <div class="row-two">
+          <div class="field">
+            <label for="purchaseDate" class="required">Date of Purchase</label>
+            <input type="date" id="purchaseDate" name="purchaseDate" required min="2025-11-14" max="2026-10-30" />
+          </div>
+          <div class="field">
+            <label for="storeName" class="required">Store Name</label>
+            <input type="text" id="storeName" name="storeName" required />
+          </div>
+        </div>
+
+        
+        <div class="field">
+          <label for="paymentMethod" class="required">Payment Method</label>
+          <select id="paymentMethod" name="paymentMethod" required>
+            <option value="">Select</option>
+            <option value="Zelle">Zelle</option>
+            <option value="venmo">Venmo</option>
+            <option value="paypal">PayPal</option>
+            <option value="check">Mailed Check</option>
+          </select>
+          <div class="inline-note" id="paymentHint">Select a payment method to see what we need.</div>
+        </div>
+
+        <!-- Payment details (shown only when relevant) -->
+        <div id="paymentDetails" class="payment-details hidden" aria-live="polite">
+          <!-- Digital methods -->
+          <div id="digitalDetails" class="hidden">
+            <div class="field" id="digitalFieldWrap">
+              <label for="digitalHandle" class="required" id="digitalHandleLabel">Payment details</label>
+              <input type="text" id="digitalHandle" name="digitalHandle" autocomplete="off" />
+              <div class="helper" id="digitalHelper"></div>
+            </div>
+</div>
+
+          <!-- Check mailing address -->
+          <div id="checkDetails" class="hidden">
+            <div class="field">
+              <label for="streetAddress" class="required">Mailing Street Address</label>
+              <input type="text" id="streetAddress" name="streetAddress" autocomplete="shipping street-address" />
+            </div>
+
+            <div class="row-two">
+              <div class="field">
+                <label for="mailCity" class="required">City</label>
+                <input type="text" id="mailCity" name="mailCity" autocomplete="shipping address-level2" />
+              </div>
+              <div class="field">
+                <label for="mailZip" class="required">Zip Code</label>
+                <input type="text" id="mailZip" name="mailZip" inputmode="numeric" pattern="\d{5}(-\d{4})?" autocomplete="shipping postal-code" />
+              </div>
+            </div>
+
+            <div class="helper">We’ll mail your rebate check to this address.</div>
+          </div>
+        </div>
+                  
+
+
+        <div class="field">
+          <label for="receipt" class="required">Upload Receipt</label>
+          <input type="file" id="receipt" name="receipt" accept=".jpg,.jpeg,.png,.pdf" capture="environment" required />
+          <div class="helper">Clear Jpeg photo or PDF showing store name, date, and “The Gardener Gin” 700ml and or 1L.</div>
+        </div>
+
+
+
+
+        <div class="field">
+          <div class="checkbox-row">
+            <input type="checkbox" id="ageConfirm" name="ageConfirm" required />
+            <label for="ageConfirm" class="required">I confirm I am 21 years of age or older.</label>
+          </div>
+          <div class="checkbox-row">
+            <input type="checkbox" id="terms" name="terms" required />
+            <label for="terms" class="required">I agree to the Rebate Terms & Conditions.</label>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary">Submit</button>
+
+        <div class="legal">
+          *REBATE TERMS & CONDITIONS:  
+          <br /> 1. Participants must be 21 years of age or older to qualify. Offer valid only for in-store purchases of The Gardener Gin 700ml and 1L made between November 14, 2025 and August 31, 2026 in CA, CO, CT, FL, GA, MA, NY, NJ, TN, and RI. 
+          <br /> 2. Open only to legal residents of the States listed above. Rebate amount: $7. Limit one rebate per household.
+          <br /> 3. Offer not valid for employees (or their spouses) of Famille Perrin Inc., any U.S. wine and spirits retailers or wholesalers, or agencies contracted by Famille Perrin Inc.
+         Famille Perrin Inc. reserves the right to deny any suspected fraudulent submissions. Refund requests that do not meet these terms will not be honored or returned.
+          <br /> 4. Please allow up to 6 weeks for delivery of rebate check if submitted by mail. To submit by mail send to Famille Perrin Inc., 67 35th St, Suite C353, Brooklyn, NY 11232
+          <br /> 5. Famille Perrin Inc. reserves the right to deny, modify, or limit any rebate request at its discretion.
+          <br /> <br /> Void where prohibited by law, Taxed or Restricted.
+          <br /> Cannot cumulate discount offers
+          <br /> Warning: Fraudulent submissions may result in federal prosecution under 18 U.S.C. Sections 1341 and 1342 (mail fraud)
+          <br /><br />
+          <strong>Questions:</strong> Contact us at hello@the-gardener.com
+        </div>
+      </form>
+
+      <div id="thankYou">
+        <h2>Thank you for filling the Formulaire.</h2>
+        <p>We are treating your request.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById("rebateForm");
+    const thankYou = document.getElementById("thankYou");
+
+    // Payment method conditional fields
+    const paymentMethod = document.getElementById("paymentMethod");
+    const paymentDetails = document.getElementById("paymentDetails");
+    const digitalDetails = document.getElementById("digitalDetails");
+    const checkDetails = document.getElementById("checkDetails");
+
+    const digitalHandle = document.getElementById("digitalHandle");
+    const digitalHandleLabel = document.getElementById("digitalHandleLabel");
+    const digitalHelper = document.getElementById("digitalHelper");
+    const paymentHint = document.getElementById("paymentHint");
+
+    const streetAddress = document.getElementById("streetAddress");
+    const mailCity = document.getElementById("mailCity");
+    const mailZip = document.getElementById("mailZip");
+
+    const emailInput = document.getElementById("email");
+    let digitalTouched = false;
+    let lastAutoEmail = "";
+
+    function looksLikeEmail(v) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((v || "").trim());
+    }
+
+    function maybeAutofillDigitalFromEmail(force = false) {
+      const method = (paymentMethod.value || "").toLowerCase();
+      if (method !== "paypal" && method !== "zelle") return;
+      if (!emailInput) return;
+      const emailVal = (emailInput.value || "").trim();
+      if (!looksLikeEmail(emailVal)) return;
+
+      const current = (digitalHandle.value || "").trim();
+      const canAuto = force || !digitalTouched || current === "" || current === lastAutoEmail;
+      if (!canAuto) return;
+
+      digitalHandle.value = emailVal;
+      lastAutoEmail = emailVal;
+    }
+
+function hide(el) { el.classList.add("hidden"); }
+    function show(el) { el.classList.remove("hidden"); }
+
+    function setRequired(el, isRequired) {
+      if (!el) return;
+      if (isRequired) el.setAttribute("required", "required");
+      else el.removeAttribute("required");
+    }
+
+    function resetPaymentFields() {
+      hide(paymentDetails);
+      hide(digitalDetails);
+      hide(checkDetails);
+
+      digitalHandle.value = "";
+      digitalHelper.textContent = "";
+      digitalHandleLabel.textContent = "Payment details";
+
+      // Remove required flags
+      setRequired(digitalHandle, false);
+      setRequired(streetAddress, false);
+      setRequired(mailCity, false);
+      setRequired(mailZip, false);
+
+      // Reset dynamic names/placeholders
+      digitalHandle.name = "digitalHandle";
+      digitalHandle.placeholder = "";
+    }
+
+    function updatePaymentUI() {
+      const methodRaw = paymentMethod.value || "";
+      const method = methodRaw.toLowerCase();
+
+      // If not selected, show only the base form fields (incl. Home Zip Code)
+      if (!method) {
+        paymentHint.textContent = "Select a payment method to see what we need.";
+        resetPaymentFields();
+        return;
+      }
+
+      show(paymentDetails);
+
+      // Digital payment flows
+      if (method === "zelle" || method === "paypal" || method === "venmo") {
+        show(digitalDetails);
+        hide(checkDetails);
+
+        setRequired(digitalHandle, true);
+        setRequired(streetAddress, false);
+        setRequired(mailCity, false);
+        setRequired(mailZip, false);
+
+        if (method === "zelle") {
+          digitalHandleLabel.textContent = "Zelle (email or mobile number)";
+          digitalHandle.name = "zelle";
+          digitalHandle.placeholder = "Email or mobile number used for Zelle";
+          digitalHelper.textContent = "Tip: Use the same email or mobile number you’ll receive Zelle payments on.";
+          paymentHint.textContent = "We’ll send your rebate via Zelle.";
+                  maybeAutofillDigitalFromEmail(true);
+} else if (method === "paypal") {
+          digitalHandleLabel.textContent = "PayPal email";
+          digitalHandle.name = "paypal";
+          digitalHandle.placeholder = "Email linked to your PayPal account";
+          digitalHelper.textContent = "We’ll send your rebate to this PayPal email.";
+          paymentHint.textContent = "We’ll send your rebate via PayPal.";
+                  maybeAutofillDigitalFromEmail(true);
+} else {
+          digitalHandleLabel.textContent = "Venmo handle";
+          digitalHandle.name = "venmo";
+          digitalHandle.placeholder = "@username";
+          digitalHelper.textContent = "Please enter your Venmo @handle (exact spelling).";
+          paymentHint.textContent = "We’ll send your rebate via Venmo.";
+        }
+        return;
+      }
+
+      // Check flow
+      if (method === "check") {
+        hide(digitalDetails);
+        show(checkDetails);
+
+        setRequired(digitalHandle, false);
+        setRequired(streetAddress, true);
+        setRequired(mailCity, true);
+        setRequired(mailZip, true);
+
+        paymentHint.textContent = "We’ll mail your rebate check to the address below.";
+        return;
+      }
+
+      resetPaymentFields();
+    }
+
+    paymentMethod.addEventListener("change", () => {
+      // Reset touch state when switching payment types
+      digitalTouched = false;
+      lastAutoEmail = "";
+      updatePaymentUI();
+      // If PayPal/Zelle, try to prefill from email
+      maybeAutofillDigitalFromEmail(true);
+    });
+
+    // Track when user edits the digital payment field so we don’t overwrite it.
+    digitalHandle.addEventListener("input", () => { digitalTouched = true; });
+    if (emailInput) {
+      emailInput.addEventListener("input", () => {
+        maybeAutofillDigitalFromEmail(false);
+      });
+    }
+
+    updatePaymentUI();
+    maybeAutofillDigitalFromEmail(true);
+form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const data = new FormData(form);
+      const response = await fetch(form.action, {
+        method: form.method,
+        body: data,
+        headers: { Accept: "application/json" },
+      });
+
+      if (response.ok) {
+        form.style.opacity = "0";
+        setTimeout(() => {
+          form.style.display = "none";
+          thankYou.classList.add("show");
+        }, 600);
+      } else {
+        alert("There was a problem submitting your form. Please try again.");
+      }
+    });
+  </script>
+</body>
+</html>
