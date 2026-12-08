@@ -4,4 +4,4 @@ The Gardener Gin $7 mail-in rebate form (Famille Perrin US). Single-page form ho
 
 ## Receipt uploads
 
-Receipts are uploaded to the `tgg-mir-receipts` Cloudflare Worker (`cloudflare-worker/tgg-mir-receipts.js`), which saves them in a dedicated Google Drive folder. Formspree receives the Drive link as `receiptUrl`.
+Receipts are uploaded to the `tgg-mir-receipts` Cloudflare Worker (`cloudflare-worker/tgg-mir-receipts.js`), which stores them in Cloudflare (R2 bucket, or KV as a fallback) and returns an unguessable link. Formspree receives that link as `receiptUrl`.

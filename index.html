@@ -473,8 +473,8 @@ function hide(el) { el.classList.add("hidden"); }
 
     updatePaymentUI();
     maybeAutofillDigitalFromEmail(true);
-// Receipt photos go to the tgg-mir-receipts Cloudflare Worker (Google Drive);
-    // Formspree receives the Drive link instead of the file.
+// Receipt photos are stored by the tgg-mir-receipts Cloudflare Worker (R2/KV);
+    // Formspree receives the receipt link instead of the file.
     const RECEIPT_UPLOAD_URL = "https://tgg-mir-receipts.laurentcutier.workers.dev";
     const MAX_RECEIPT_BYTES = 10 * 1024 * 1024;
     const submitBtn = form.querySelector('button[type="submit"]');
