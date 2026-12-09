@@ -266,11 +266,11 @@
         <div class="row-two">
           <div class="field">
             <label for="email" class="required">Email</label>
-            <input type="email" id="email" name="email" required />
+            <input type="email" id="email" name="email" autocomplete="email" pattern="[^@\s]+@[^@\s]+\.[A-Za-z]{2,}" title="Enter a full email address, e.g. name@example.com" required />
           </div>
           <div class="field">
             <label for="phone" class="required">Mobile Number</label>
-            <input type="tel" id="phone" name="phone" required />
+            <input type="tel" id="phone" name="phone" autocomplete="tel" inputmode="tel" placeholder="(555) 555-5555" required />
           </div>
         </div>
 
@@ -467,8 +467,23 @@ function hide(el) { el.classList.add("hidden"); }
       return out.url;
     }
 
+    const phoneInput = document.getElementById("phone");
+    function phoneDigits(v) {
+      let d = (v || "").replace(/\D/g, "");
+      if (d.length === 11 && d[0] === "1") d = d.slice(1);
+      return d;
+    }
+    function checkPhone() {
+      phoneInput.setCustomValidity(
+        phoneDigits(phoneInput.value).length === 10 ? "" : "Enter a 10-digit US mobile number."
+      );
+    }
+    phoneInput.addEventListener("input", checkPhone);
+
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
+      checkPhone();
+      if (!form.reportValidity()) return;
       const receiptInput = document.getElementById("receipt");
       const file = receiptInput.files[0];
       if (!file) { alert("Please upload a photo of your receipt."); return; }
@@ -487,14 +502,18 @@ function hide(el) { el.classList.add("hidden"); }
           body: data,
           headers: { Accept: "application/json" },
         });
-        if (!response.ok) throw new Error("Formspree error");
+        if (!response.ok) {
+          const out = await response.json().catch(() => ({}));
+          const msg = (out.errors || []).map((e) => e.message).filter(Boolean).join("\n");
+          throw new Error(msg || "Formspree error " + response.status);
+        }
         form.style.opacity = "0";
         setTimeout(() => {
           form.style.display = "none";
           thankYou.classList.add("show");
         }, 600);
       } catch (err) {
-        alert("There was a problem submitting your form. Please try again.");
+        alert("There was a problem submitting your form:\n" + (err && err.message ? err.message : "") + "\n\nPlease check your entries and try again.");
         submitBtn.disabled = false;
         submitBtn.textContent = "Submit";
       }
