@@ -147,6 +147,21 @@
       margin-top: 4px;
     }
     .inline-note { font-size: 10px; color: #81786d; margin-top: 2px; }
+
+    /* Inline validation */
+    .field-error { font-size: 10.5px; color: #b00020; margin-top: 2px; }
+    input.invalid, select.invalid {
+      border-color: #b00020 !important;
+      background: #fff5f5 !important;
+      box-shadow: 0 0 0 1px rgba(176, 0, 32, 0.25) !important;
+    }
+    input[type="file"].invalid { box-shadow: none !important; background: transparent !important; color: #b00020; }
+    .checkbox-row.invalid label { color: #b00020; }
+    .form-alert {
+      display: none; border: 1px solid #e3b5b5; background: #fff5f5; color: #8a1c1c;
+      border-radius: 12px; padding: 8px 12px; font-size: 11px; white-space: pre-line;
+    }
+    .form-alert.show { display: block; }
 </style>
 </head>
 <body>
@@ -165,7 +180,7 @@
         </div>
       </div>
 
-      <form id="rebateForm" action="https://formspree.io/f/xdezkvjp" method="POST" enctype="multipart/form-data">
+      <form id="rebateForm" action="https://formspree.io/f/xdezkvjp" method="POST" enctype="multipart/form-data" novalidate>
               <div class="inline-note" style="margin-top:-6px;margin-bottom:12px;">Takes ~60 seconds. Receipt photo required.</div>
 
 <input type="hidden" name="_subject" value="New Gardener Gin Rebate Submission" />
@@ -266,7 +281,7 @@
         <div class="row-two">
           <div class="field">
             <label for="email" class="required">Email</label>
-            <input type="email" id="email" name="email" autocomplete="email" pattern="[^@\s]+@[^@\s]+\.[A-Za-z]{2,}" title="Enter a full email address, e.g. name@example.com" required />
+            <input type="email" id="email" name="email" autocomplete="email" required />
           </div>
           <div class="field">
             <label for="phone" class="required">Mobile Number</label>
@@ -294,6 +309,7 @@
           </div>
         </div>
 
+        <div id="formAlert" class="form-alert" role="alert"></div>
         <button type="submit" class="btn-primary">Submit</button>
 
         <div class="legal">
@@ -468,26 +484,118 @@ function hide(el) { el.classList.add("hidden"); }
     }
 
     const phoneInput = document.getElementById("phone");
+    const receiptInput = document.getElementById("receipt");
+    const formAlert = document.getElementById("formAlert");
+
     function phoneDigits(v) {
       let d = (v || "").replace(/\D/g, "");
       if (d.length === 11 && d[0] === "1") d = d.slice(1);
       return d;
     }
-    function checkPhone() {
-      phoneInput.setCustomValidity(
-        phoneDigits(phoneInput.value).length === 10 ? "" : "Enter a 10-digit US mobile number."
-      );
+
+    // Friendly message for each field, or "" when the field is fine.
+    function errorFor(el) {
+      const v = (el.value || "").trim();
+      switch (el.id) {
+        case "state": return v ? "" : "Please select your state.";
+        case "zip":
+        case "mailZip": return /^\d{5}(-\d{4})?$/.test(v) ? "" : "Please enter a 5-digit zip code.";
+        case "purchaseDate":
+          if (!v) return "Please enter the date of purchase.";
+          return el.validity.valid ? "" : "Purchases must be between Nov 1, 2025 and Dec 31, 2027.";
+        case "storeName": return v ? "" : "Please enter the store name.";
+        case "paymentMethod": return v ? "" : "Please choose how you'd like to be paid.";
+        case "digitalHandle":
+          if (!el.required) return "";
+          if (paymentMethod.value === "paypal")
+            return /^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$/.test(v) ? "" : "Please enter your full PayPal email, like name@example.com.";
+          return v ? "" : "Please enter your Venmo @handle.";
+        case "streetAddress": return !el.required || v ? "" : "Please enter your street address.";
+        case "mailCity": return !el.required || v ? "" : "Please enter your city.";
+        case "firstName": return v ? "" : "Please enter your first name.";
+        case "lastName": return v ? "" : "Please enter your last name.";
+        case "email":
+          return /^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$/.test(v) ? "" : "Please enter a full email, like name@example.com.";
+        case "phone": return phoneDigits(v).length === 10 ? "" : "Please enter a 10-digit mobile number.";
+        case "receipt": {
+          const f = el.files[0];
+          if (!f) return "Please upload a photo of your receipt.";
+          return f.size <= MAX_RECEIPT_BYTES ? "" : "This file is too large (max 10 MB). Try a smaller photo.";
+        }
+        case "ageConfirm": return el.checked ? "" : "Please confirm you are 21 or older.";
+        case "terms": return el.checked ? "" : "Please agree to the Terms & Conditions.";
+      }
+      return "";
     }
-    phoneInput.addEventListener("input", checkPhone);
+
+    const checkedIds = ["state", "zip", "purchaseDate", "storeName", "paymentMethod", "digitalHandle",
+      "streetAddress", "mailCity", "mailZip", "firstName", "lastName", "email", "phone", "receipt",
+      "ageConfirm", "terms"];
+
+    function setFieldError(el, msg) {
+      const isBox = el.type === "checkbox";
+      const holder = isBox ? el.closest(".checkbox-row") : el;
+      let note = document.getElementById(el.id + "-error");
+      holder.classList.toggle("invalid", !!msg);
+      el.setAttribute("aria-invalid", msg ? "true" : "false");
+      if (msg) {
+        if (!note) {
+          note = document.createElement("div");
+          note.id = el.id + "-error";
+          note.className = "field-error";
+          (isBox ? holder : el).insertAdjacentElement("afterend", note);
+          el.setAttribute("aria-describedby", note.id);
+        }
+        note.textContent = msg;
+      } else if (note) {
+        note.remove();
+      }
+    }
+
+    function isShown(el) { return !el.closest(".hidden"); }
+
+    function validateAll() {
+      let first = null;
+      for (const id of checkedIds) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        const msg = isShown(el) ? errorFor(el) : "";
+        setFieldError(el, msg);
+        if (msg && !first) first = el;
+      }
+      return first;
+    }
+
+    // Clear (or update) a field's error as soon as the customer fixes it.
+    for (const id of checkedIds) {
+      const el = document.getElementById(id);
+      if (!el) continue;
+      const recheck = () => {
+        if (el.getAttribute("aria-invalid") === "true") setFieldError(el, errorFor(el));
+        if (!form.querySelector('[aria-invalid="true"]')) hideAlert();
+      };
+      el.addEventListener("input", recheck);
+      el.addEventListener("change", recheck);
+    }
+    paymentMethod.addEventListener("change", () => {
+      for (const id of ["digitalHandle", "streetAddress", "mailCity", "mailZip"]) setFieldError(document.getElementById(id), "");
+    });
+
+    function showAlert(msg) { formAlert.textContent = msg; formAlert.classList.add("show"); }
+    function hideAlert() { formAlert.textContent = ""; formAlert.classList.remove("show"); }
 
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
-      checkPhone();
-      if (!form.reportValidity()) return;
-      const receiptInput = document.getElementById("receipt");
+      hideAlert();
+      const firstError = validateAll();
+      if (firstError) {
+        showAlert("Please fix the fields highlighted in red.");
+        const target = firstError.type === "checkbox" ? firstError.closest(".checkbox-row") : firstError;
+        target.scrollIntoView({ behavior: "smooth", block: "center" });
+        setTimeout(() => firstError.focus({ preventScroll: true }), 350);
+        return;
+      }
       const file = receiptInput.files[0];
-      if (!file) { alert("Please upload a photo of your receipt."); return; }
-      if (file.size > MAX_RECEIPT_BYTES) { alert("Receipt file is too large (max 10 MB)."); return; }
 
       submitBtn.disabled = true;
       submitBtn.textContent = "Uploading receipt…";
@@ -513,7 +621,8 @@ function hide(el) { el.classList.add("hidden"); }
           thankYou.classList.add("show");
         }, 600);
       } catch (err) {
-        alert("There was a problem submitting your form:\n" + (err && err.message ? err.message : "") + "\n\nPlease check your entries and try again.");
+        showAlert("We couldn't submit your form" + (err && err.message ? ": " + err.message : ".") + "\nPlease check your entries and try again.");
+        formAlert.scrollIntoView({ behavior: "smooth", block: "center" });
         submitBtn.disabled = false;
         submitBtn.textContent = "Submit";
       }
