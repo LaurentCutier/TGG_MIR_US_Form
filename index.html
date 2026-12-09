@@ -231,7 +231,6 @@
           <label for="paymentMethod" class="required">Payment Method</label>
           <select id="paymentMethod" name="paymentMethod" required>
             <option value="">Select</option>
-            <option value="Zelle">Zelle</option>
             <option value="venmo">Venmo</option>
             <option value="paypal">PayPal</option>
             <option value="check">Mailed Check</option>
@@ -348,7 +347,7 @@
 
     function maybeAutofillDigitalFromEmail(force = false) {
       const method = (paymentMethod.value || "").toLowerCase();
-      if (method !== "paypal" && method !== "zelle") return;
+      if (method !== "paypal") return;
       if (!emailInput) return;
       const emailVal = (emailInput.value || "").trim();
       if (!looksLikeEmail(emailVal)) return;
@@ -404,7 +403,7 @@ function hide(el) { el.classList.add("hidden"); }
       show(paymentDetails);
 
       // Digital payment flows
-      if (method === "zelle" || method === "paypal" || method === "venmo") {
+      if (method === "paypal" || method === "venmo") {
         show(digitalDetails);
         hide(checkDetails);
 
@@ -413,14 +412,7 @@ function hide(el) { el.classList.add("hidden"); }
         setRequired(mailCity, false);
         setRequired(mailZip, false);
 
-        if (method === "zelle") {
-          digitalHandleLabel.textContent = "Zelle (email or mobile number)";
-          digitalHandle.name = "zelle";
-          digitalHandle.placeholder = "Email or mobile number used for Zelle";
-          digitalHelper.textContent = "Tip: Use the same email or mobile number you’ll receive Zelle payments on.";
-          paymentHint.textContent = "We’ll send your rebate via Zelle.";
-                  maybeAutofillDigitalFromEmail(true);
-} else if (method === "paypal") {
+        if (method === "paypal") {
           digitalHandleLabel.textContent = "PayPal email";
           digitalHandle.name = "paypal";
           digitalHandle.placeholder = "Email linked to your PayPal account";
@@ -459,7 +451,7 @@ function hide(el) { el.classList.add("hidden"); }
       digitalTouched = false;
       lastAutoEmail = "";
       updatePaymentUI();
-      // If PayPal/Zelle, try to prefill from email
+      // If PayPal, try to prefill from email
       maybeAutofillDigitalFromEmail(true);
     });
 
