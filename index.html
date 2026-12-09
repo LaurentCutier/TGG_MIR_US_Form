@@ -170,28 +170,6 @@
 <input type="hidden" name="_subject" value="New Gardener Gin Rebate Submission" />
         <input type="text" name="_gotcha" style="display:none" tabindex="-1" autocomplete="off" />
 
-        <div class="row-two">
-          <div class="field">
-            <label for="firstName" class="required">First Name</label>
-            <input type="text" id="firstName" name="firstName" required />
-          </div>
-          <div class="field">
-            <label for="lastName" class="required">Last Name</label>
-            <input type="text" id="lastName" name="lastName" required />
-          </div>
-        </div>
-
-        <div class="row-two">
-          <div class="field">
-            <label for="email" class="required">Email</label>
-            <input type="email" id="email" name="email" required />
-          </div>
-          <div class="field">
-            <label for="phone" class="required">Mobile Number</label>
-            <input type="tel" id="phone" name="phone" required />
-          </div>
-        </div>
-
         <div class="field">
           <label for="state" class="required">State (Eligible Only)</label>
           <select id="state" name="state" required>
@@ -208,11 +186,6 @@
             <option value="RI">RI</option>
             
           </select>
-        </div>
-
-        <div class="field">
-          <label for="zip" class="required">Home Zip Code</label>
-          <input type="text" id="zip" name="zip" inputmode="numeric" pattern="\d{5}(-\d{4})?" required />
         </div>
 
         <div class="row-two">
@@ -272,6 +245,28 @@
         </div>
                   
 
+
+        <div class="row-two">
+          <div class="field">
+            <label for="firstName" class="required">First Name</label>
+            <input type="text" id="firstName" name="firstName" required />
+          </div>
+          <div class="field">
+            <label for="lastName" class="required">Last Name</label>
+            <input type="text" id="lastName" name="lastName" required />
+          </div>
+        </div>
+
+        <div class="row-two">
+          <div class="field">
+            <label for="email" class="required">Email</label>
+            <input type="email" id="email" name="email" required />
+          </div>
+          <div class="field">
+            <label for="phone" class="required">Mobile Number</label>
+            <input type="tel" id="phone" name="phone" required />
+          </div>
+        </div>
 
         <div class="field">
           <label for="receipt" class="required">Upload Receipt</label>
@@ -338,26 +333,18 @@
     const mailZip = document.getElementById("mailZip");
 
     const emailInput = document.getElementById("email");
-    let digitalTouched = false;
     let lastAutoEmail = "";
 
-    function looksLikeEmail(v) {
-      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((v || "").trim());
-    }
-
-    function maybeAutofillDigitalFromEmail(force = false) {
-      const method = (paymentMethod.value || "").toLowerCase();
-      if (method !== "paypal") return;
-      if (!emailInput) return;
-      const emailVal = (emailInput.value || "").trim();
-      if (!looksLikeEmail(emailVal)) return;
-
-      const current = (digitalHandle.value || "").trim();
-      const canAuto = force || !digitalTouched || current === "" || current === lastAutoEmail;
-      if (!canAuto) return;
-
-      digitalHandle.value = emailVal;
-      lastAutoEmail = emailVal;
+    // PayPal is asked before contact info: copy the PayPal email into the
+    // Email field unless the customer has typed a different one there.
+    function syncEmailFromPaypal() {
+      if ((paymentMethod.value || "").toLowerCase() !== "paypal") return;
+      const v = (digitalHandle.value || "").trim();
+      const cur = (emailInput.value || "").trim();
+      if (cur === "" || cur === lastAutoEmail) {
+        emailInput.value = v;
+        lastAutoEmail = v;
+      }
     }
 
 function hide(el) { el.classList.add("hidden"); }
@@ -418,8 +405,7 @@ function hide(el) { el.classList.add("hidden"); }
           digitalHandle.placeholder = "Email linked to your PayPal account";
           digitalHelper.textContent = "We’ll send your rebate to this PayPal email.";
           paymentHint.textContent = "We’ll send your rebate via PayPal.";
-                  maybeAutofillDigitalFromEmail(true);
-} else {
+        } else {
           digitalHandleLabel.textContent = "Venmo handle";
           digitalHandle.name = "venmo";
           digitalHandle.placeholder = "@username";
@@ -447,25 +433,14 @@ function hide(el) { el.classList.add("hidden"); }
     }
 
     paymentMethod.addEventListener("change", () => {
-      // Reset touch state when switching payment types
-      digitalTouched = false;
-      lastAutoEmail = "";
+      digitalHandle.value = "";
       updatePaymentUI();
-      // If PayPal, try to prefill from email
-      maybeAutofillDigitalFromEmail(true);
     });
-
-    // Track when user edits the digital payment field so we don’t overwrite it.
-    digitalHandle.addEventListener("input", () => { digitalTouched = true; });
-    if (emailInput) {
-      emailInput.addEventListener("input", () => {
-        maybeAutofillDigitalFromEmail(false);
-      });
-    }
+    digitalHandle.addEventListener("input", syncEmailFromPaypal);
 
     updatePaymentUI();
-    maybeAutofillDigitalFromEmail(true);
-// Receipt photos are stored by the tgg-mir-receipts Cloudflare Worker (R2/KV);
+
+    // Receipt photos are stored by the tgg-mir-receipts Cloudflare Worker (R2/KV);
     // Formspree receives the receipt link instead of the file.
     const RECEIPT_UPLOAD_URL = "https://tgg-mir-receipts.laurentcutier.workers.dev";
     const MAX_RECEIPT_BYTES = 10 * 1024 * 1024;
