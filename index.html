@@ -188,6 +188,11 @@
           </select>
         </div>
 
+        <div class="field">
+          <label for="zip" class="required">Home Zip Code</label>
+          <input type="text" id="zip" name="zip" inputmode="numeric" pattern="\d{5}(-\d{4})?" autocomplete="postal-code" required />
+        </div>
+
         <div class="row-two">
           <div class="field">
             <label for="purchaseDate" class="required">Date of Purchase</label>
@@ -419,6 +424,8 @@ function hide(el) { el.classList.add("hidden"); }
       if (method === "check") {
         hide(digitalDetails);
         show(checkDetails);
+        const homeZip = document.getElementById("zip").value.trim();
+        if (!mailZip.value.trim() && homeZip) mailZip.value = homeZip;
 
         setRequired(digitalHandle, false);
         setRequired(streetAddress, true);
